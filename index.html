@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RifaSpin - Ruleta de Sorteos Online</title>
+    <script src="https://jsdelivr.net"></script>
+    <style>
+        :root {
+            --color-primario: #4F46E5;
+            --color-secundario: #06B6D4;
+            --fondo-pagina: linear-gradient(135deg, #EEF2FF 0%, #E0F2FE 50%, #F3E8FF 100%);
+            --tarjeta-bg: #FFFFFF;
+            --texto-principal: #1E1B4B;
+            --borde-input: #A5B4FC;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { margin: 0; background: var(--fondo-pagina); min-height: 100vh; color: var(--texto-principal); }
+        nav {
+            background: var(--tarjeta-bg); padding: 15px 30px; display: flex;
+            justify-content: space-between; align-items: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08); position: sticky; top: 0; z-index: 100;
+        }
+        .logo { font-size: 1.6rem; font-weight: 900; color: var(--color-primario); }
+        .logo span { color: var(--color-secundario); }
+        .nav-btns button {
+            background: linear-gradient(90deg, var(--color-primario), var(--color-secundario));
+            color: white; border: none; padding: 10px 20px; border-radius: 25px;
+            font-weight: bold; cursor: pointer; margin-left: 10px;
+        }
+        .decoracion-izq, .decoracion-der {
+            position: fixed; top: 20%; font-size: 2.2rem; line-height: 2.5;
+            opacity: 0.65; pointer-events: none; text-align: center;
+        }
+        .decoracion-izq { left: 20px; }
+        .decoracion-der { right: 20px; }
+        @media (max-width: 1200px) { .decoracion-izq, .decoracion-der { display: none; } }
+
+        .container {
+            max-width: 1120px; margin: 25px auto; padding: 0 20px;
+            display: grid; grid-template-columns: 1fr 1.2fr; gap: 25px;
+        }
+        @media (max-width: 850px) { .container { grid-template-columns: 1fr; } }
+
+        .card {
+            background: var(--tarjeta-bg); border-radius: 20px; padding: 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08); border: 2px solid var(--borde-input);
+        }
+        h2 { margin-top: 0; color: var(--color-primario); }
+        input, textarea, select {
+            width: 100%; padding: 11px; margin: 6px 0 14px 0; border: 2px solid var(--borde-input);
+            border-radius: 12px; font-size: 1rem; background: var(--tarjeta-bg); color: var(--texto-principal);
+        }
+        textarea { height: 165px; resize: vertical; }
+
+        .temas-grid { display: flex; gap: 8px; margin: 8px 0 16px 0; flex-wrap: wrap; }
+        .btn-tema {
+            flex: 1; min-width: 80px; padding: 8px 10px; border-radius: 10px;
+            border: 2px solid transparent; font-weight: bold; font-size: 0.85rem;
+            cursor: pointer; color: white; text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+        }
+        .btn-tema.activo { border-color: #111; transform: scale(1.05); }
+
+        .btn-girar {
+            width: 100%; padding: 16px; font-size: 1.3rem; font-weight: 900; color: white;
+            background: linear-gradient(90deg, var(--color-primario), var(--color-secundario));
+            border: none; border-radius: 15px; cursor: pointer;
+        }
+        .btn-girar:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .ruleta-box { display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+        .flecha { font-size: 40px; color: var(--color-primario); margin-bottom: -15px; z-index: 10; }
+        canvas { max-width: 100%; height: auto; }
+        
+        .centro-ganador {
+            position: absolute; background: var(--tarjeta-bg); border: 4px solid var(--color-primario);
+            border-radius: 20px; padding: 18px 28px; text-align: center;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.35); display: none; z-index: 20;
+        }
+        .centro-ganador h3 { margin: 0; color: var(--color-secundario); font-size: 1rem; }
+        .centro-ganador h1 { margin: 5px 0 0 0; color: var(--color-primario); font-size: 1.9rem; text-transform: uppercase; }
+
+        .contador { font-size: 2rem; font-weight: 900; color: var(--color-primario); margin-bottom: 10px; height: 45px; }
+        .ad-banner {
+            max-width: 1120px; margin: 15px auto; background: var(--tarjeta-bg); opacity: 0.85;
+            border: 2px dashed var(--borde-input); border-radius: 12px; padding: 15px; text-align: center; color: #888;
+        }
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.6); justify-content: center; align-items: center; z-index: 200;
+        }
+        .modal-content {
+            background: var(--tarjeta-bg); color: var(--texto-principal); padding: 30px;
+            border-radius: 20px; width: 90%; max-width: 400px; text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="decoracion-izq">🎯<br>✨<br>🏆<br>🎈<br>🎊</div>
+    <div class="decoracion-der">🏆<br>🎈<br>🎯<br>🎊<br>✨</div>
+
+    <nav>
+        <div class="logo">🎡 Rifa<span>Spin</span></div>
+        <div class="nav-btns">
+            <span id="usuario-saludo" style="font-weight: bold; color: var(--color-primario);"></span>
+            <button onclick="abrirModal()" id="btn-auth">👤 Iniciar Sesión / Registro</button>
+        </div>
+    </nav>
+
+    <div class="ad-banner" id="ad-top">📢 Espacio reservado para Banner Publicitario (728x90)</div>
+
+    <div class="container">
+        <div class="card">
+            <h2>⚙️ Configurar Sorteo</h2>
+            <label><b>🎨 Elige el estilo de color:</b></label>
+            <div class="temas-grid">
+                <button class="btn-tema activo" style="background: linear-gradient(90deg, #4F46E5, #06B6D4);" onclick="cambiarTema('universal', this)">🌐 Clásico</button>
+                <button class="btn-tema" style="background: linear-gradient(90deg, #FF007F, #9D00FF);" onclick="cambiarTema('lila', this)">🌸 Lila Neón</button>
+                <button class="btn-tema" style="background: linear-gradient(90deg, #F59E0B, #EF4444);" onclick="cambiarTema('fuego', this)">🔥 Dorado</button>
+                <button class="btn-tema" style="background: linear-gradient(90deg, #1E293B, #00E5FF);" onclick="cambiarTema('oscuro', this)">🌙 Oscuro</button>
+            </div>
+
+            <label><b>🏆 Premio del Ganador:</b></label>
+            <input type="text" id="premio" value="Premio Especial">
+
+            <label><b>⏱️ Duración del giro:</b></label>
+            <select id="duracion">
+                <option value="5">5 segundos</option>
+                <option value="10" selected>10 segundos</option>
+                <option value="15">15 segundos</option>
+            </select>
+
+            <label><b>📝 Lista de Participantes (<span id="total-boletos">0</span> boletos):</b></label>
+            <textarea id="lista-nombres" placeholder="Pega aquí los nombres (uno por línea)..." oninput="actualizarRuleta()"></textarea>
+
+            <button class="btn-girar" id="btn-spin" onclick="iniciarSorteo()">🎯 ¡GIRAR RULETA! 🎉</button>
+        </div>
+
+        <div class="card ruleta-box">
+            <div class="contador" id="contador-texto">¡Listos para girar! ✨</div>
+            <div class="flecha">▼</div>
+            <canvas id="canvas-ruleta" width="460" height="460"></canvas>
+            <div class="centro-ganador" id="cartel-centro">
+                <h3>👑 ¡FELICIDADES AL GANADOR! 👑</h3>
+                <h1 id="nombre-ganador-centro">NOMBRE</h1>
+                <p id="premio-ganador-centro" style="margin:5px 0 0 0; font-weight:bold;"></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="ad-banner" id="ad-bottom">📢 Espacio reservado para Banner Publicitario Inferior</div>
+
+    <div class="modal" id="modal-auth">
+        <div class="modal-content">
+            <h2>👤 Tu Cuenta RifaSpin</h2>
+            <p style="font-size: 0.9rem;">Inicia sesión para guardar tus listas.</p>
+            <input type="email" id="auth-email" placeholder="Correo electrónico">
+            <input type="password" id="auth-pass" placeholder="Contraseña">
+            <button class="btn-girar" style="font-size: 1rem; padding: 12px;" onclick="simularLogin()">Entrar / Crear Cuenta</button>
+            <br><br>
+            <button onclick="cerrarModal()" style="background:none; border:none; color:#888; cursor:pointer;">Cancelar</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
