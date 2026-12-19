@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RifaSpin - Ruleta de Sorteos Online</title>
-    <script src="https://jsdelivr.net"></script>
+    <meta name="description" content="Crea y gira una ruleta de sorteos online gratis con nombres o premios. Ideal para rifas, dinámicas y elecciones al azar.">
+    <script defer src="https://jsdelivr.net"></script>
     <style>
         :root {
             --color-primario: #4F46E5;
@@ -35,13 +36,11 @@
         .decoracion-izq { left: 20px; }
         .decoracion-der { right: 20px; }
         @media (max-width: 1200px) { .decoracion-izq, .decoracion-der { display: none; } }
-
         .container {
             max-width: 1120px; margin: 25px auto; padding: 0 20px;
             display: grid; grid-template-columns: 1fr 1.2fr; gap: 25px;
         }
         @media (max-width: 850px) { .container { grid-template-columns: 1fr; } }
-
         .card {
             background: var(--tarjeta-bg); border-radius: 20px; padding: 25px;
             box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08); border: 2px solid var(--borde-input);
@@ -52,7 +51,6 @@
             border-radius: 12px; font-size: 1rem; background: var(--tarjeta-bg); color: var(--texto-principal);
         }
         textarea { height: 165px; resize: vertical; }
-
         .temas-grid { display: flex; gap: 8px; margin: 8px 0 16px 0; flex-wrap: wrap; }
         .btn-tema {
             flex: 1; min-width: 80px; padding: 8px 10px; border-radius: 10px;
@@ -60,18 +58,15 @@
             cursor: pointer; color: white; text-shadow: 0 1px 2px rgba(0,0,0,0.4);
         }
         .btn-tema.activo { border-color: #111; transform: scale(1.05); }
-
         .btn-girar {
             width: 100%; padding: 16px; font-size: 1.3rem; font-weight: 900; color: white;
             background: linear-gradient(90deg, var(--color-primario), var(--color-secundario));
             border: none; border-radius: 15px; cursor: pointer;
         }
         .btn-girar:disabled { opacity: 0.6; cursor: not-allowed; }
-
         .ruleta-box { display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
         .flecha { font-size: 40px; color: var(--color-primario); margin-bottom: -15px; z-index: 10; }
         canvas { max-width: 100%; height: auto; }
-        
         .centro-ganador {
             position: absolute; background: var(--tarjeta-bg); border: 4px solid var(--color-primario);
             border-radius: 20px; padding: 18px 28px; text-align: center;
@@ -79,12 +74,8 @@
         }
         .centro-ganador h3 { margin: 0; color: var(--color-secundario); font-size: 1rem; }
         .centro-ganador h1 { margin: 5px 0 0 0; color: var(--color-primario); font-size: 1.9rem; text-transform: uppercase; }
-
         .contador { font-size: 2rem; font-weight: 900; color: var(--color-primario); margin-bottom: 10px; height: 45px; }
-        .ad-banner {
-            max-width: 1120px; margin: 15px auto; background: var(--tarjeta-bg); opacity: 0.85;
-            border: 2px dashed var(--borde-input); border-radius: 12px; padding: 15px; text-align: center; color: #888;
-        }
+        .ad-banner { max-width: 1120px; margin: 15px auto; padding: 10px; text-align: center; overflow-x: auto; }
         .modal {
             display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(0, 0, 0, 0.6); justify-content: center; align-items: center; z-index: 200;
@@ -98,7 +89,6 @@
 <body>
     <div class="decoracion-izq">🎯<br>✨<br>🏆<br>🎈<br>🎊</div>
     <div class="decoracion-der">🏆<br>🎈<br>🎯<br>🎊<br>✨</div>
-
     <nav>
         <div class="logo">🎡 Rifa<span>Spin</span></div>
         <div class="nav-btns">
@@ -106,7 +96,6 @@
             <button onclick="abrirModal()" id="btn-auth">👤 Iniciar Sesión / Registro</button>
         </div>
     </nav>
-
     <div class="container">
         <div class="card">
             <h2>⚙️ Configurar Sorteo</h2>
@@ -117,23 +106,22 @@
                 <button class="btn-tema" style="background: linear-gradient(90deg, #F59E0B, #EF4444);" onclick="cambiarTema('fuego', this)">🔥 Dorado</button>
                 <button class="btn-tema" style="background: linear-gradient(90deg, #1E293B, #00E5FF);" onclick="cambiarTema('oscuro', this)">🌙 Oscuro</button>
             </div>
-
             <label><b>🏆 Premio del Ganador:</b></label>
             <input type="text" id="premio" value="Premio Especial">
-
             <label><b>⏱️ Duración del giro:</b></label>
             <select id="duracion">
                 <option value="5">5 segundos</option>
                 <option value="10" selected>10 segundos</option>
                 <option value="15">15 segundos</option>
             </select>
-
             <label><b>📝 Lista de Participantes (<span id="total-boletos">0</span> boletos):</b></label>
-            <textarea id="lista-nombres" placeholder="Pega aquí los nombres (uno por línea)..." oninput="actualizarRuleta()"></textarea>
-
+            <textarea id="lista-nombres" placeholder="Pega aquí los nombres (uno por línea)..." oninput="actualizarRuleta()">Ana
+Carlos
+Luis
+María
+Sofía</textarea>
             <button class="btn-girar" id="btn-spin" onclick="iniciarSorteo()">🎯 ¡GIRAR RULETA! 🎉</button>
         </div>
-
         <div class="card ruleta-box">
             <div class="contador" id="contador-texto">¡Listos para girar! ✨</div>
             <div class="flecha">▼</div>
@@ -145,18 +133,17 @@
             </div>
         </div>
     </div>
-
-        <div class="ad-banner" id="ad-bottom">
-      <script>
-        atOptions = {
-          'key' : '9f6f0698bb4d4a21a04db1cf5ba888f9',
-          'format' : 'iframe',
-          'height' : 90,
-          'width' : 728,
-          'params' : {}
-        };
-      </script>
-      <script data-cfasync="false" src="https://bicea.org"></script>
+    <div class="ad-banner" id="ad-bottom">
+        <script>
+            atOptions = {
+                'key' : '9f6f0698bb4d4a21a04db1cf5ba888f9',
+                'format' : 'iframe',
+                'height' : 90,
+                'width' : 728,
+                'params' : {}
+            };
+        </script>
+        <script async data-cfasync="false" src="https://bicea.org"></script>
     </div>
 
     <div class="modal" id="modal-auth">
@@ -171,7 +158,177 @@
         </div>
     </div>
 
-    <script src="script.js"></script>
-    <script data-cfasync="false" src="https://bicea.org/14/3c06bc3640315dfcf351a016d7d5729a"></script>
+    <script>
+        const canvas = document.getElementById('canvas-ruleta');
+        const ctx = canvas.getContext('2d');
+        let participantes = [];
+        let anguloActual = 0;
+        let girando = false;
+        let coloresRuleta = ['#4F46E5', '#06B6D4', '#8B5CF6', '#EC4899', '#10B981', '#F59E0B'];
+
+        const temas = {
+            universal: {
+                primario: '#4F46E5', secundario: '#06B6D4',
+                fondo: 'linear-gradient(135deg, #EEF2FF 0%, #E0F2FE 50%, #F3E8FF 100%)',
+                tarjeta: '#FFFFFF', texto: '#1E1B4B', borde: '#A5B4FC',
+                ruleta: ['#4F46E5', '#06B6D4', '#8B5CF6', '#EC4899', '#10B981', '#F59E0B']
+            },
+            lila: {
+                primario: '#FF007F', secundario: '#9D00FF',
+                fondo: 'linear-gradient(135deg, #FDF2F8 0%, #F3E8FF 100%)',
+                tarjeta: '#FFFFFF', texto: '#4A044E', borde: '#F472B6',
+                ruleta: ['#FF007F', '#9D00FF', '#EC4899', '#C084FC', '#F43F5E', '#A855F7']
+            },
+            fuego: {
+                primario: '#D97706', secundario: '#EF4444',
+                fondo: 'linear-gradient(135deg, #FFFBEB 0%, #FEF2F2 100%)',
+                tarjeta: '#FFFFFF', texto: '#451A03', borde: '#FCD34D',
+                ruleta: ['#F59E0B', '#EF4444', '#D97706', '#DC2626', '#FBBF24', '#B91C1C']
+            },
+            oscuro: {
+                primario: '#00E5FF', secundario: '#6366F1',
+                fondo: 'linear-gradient(135deg, #0F172A 0%, #1E293B 100%)',
+                tarjeta: '#1E293B', texto: '#F8FAFC', borde: '#334155',
+                ruleta: ['#0284C7', '#4F46E5', '#0D9488', '#7C3AED', '#2563EB', '#0891B2']
+            }
+        };
+
+        function cambiarTema(nombre, boton) {
+            const t = temas[nombre];
+            document.documentElement.style.setProperty('--color-primario', t.primario);
+            document.documentElement.style.setProperty('--color-secundario', t.secundario);
+            document.documentElement.style.setProperty('--fondo-pagina', t.fondo);
+            document.documentElement.style.setProperty('--tarjeta-bg', t.tarjeta);
+            document.documentElement.style.setProperty('--texto-principal', t.texto);
+            document.documentElement.style.setProperty('--borde-input', t.borde);
+            coloresRuleta = t.ruleta;
+            document.querySelectorAll('.btn-tema').forEach(b => b.classList.remove('activo'));
+            boton.classList.add('activo');
+            dibujarRuleta();
+        }
+
+        function actualizarRuleta() {
+            const texto = document.getElementById('lista-nombres').value;
+            participantes = texto.split('\n').map(n => n.trim()).filter(n => n !== '');
+            document.getElementById('total-boletos').innerText = participantes.length;
+            dibujarRuleta();
+        }
+
+        function dibujarRuleta() {
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            const radio = cx - 10;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            if (participantes.length === 0) {
+                ctx.beginPath();
+                ctx.arc(cx, cy, radio, 0, 2 * Math.PI);
+                ctx.fillStyle = '#E2E8F0';
+                ctx.fill();
+                ctx.fillStyle = '#64748B';
+                ctx.font = 'bold 20px Segoe UI';
+                ctx.textAlign = 'center';
+                ctx.fillText('Agrega participantes', cx, cy);
+                return;
+            }
+
+            const arco = (2 * Math.PI) / participantes.length;
+            for (let i = 0; i < participantes.length; i++) {
+                const anguloInicio = anguloActual + i * arco;
+                const anguloFin = anguloInicio + arco;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, radio, anguloInicio, anguloFin);
+                ctx.fillStyle = coloresRuleta[i % coloresRuleta.length];
+                ctx.fill();
+                ctx.strokeStyle = '#FFFFFF';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(anguloInicio + arco / 2);
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = participantes.length > 20 ? 'bold 12px Segoe UI' : 'bold 16px Segoe UI';
+                const nombreCorto = participantes[i].length > 16 ? participantes[i].substring(0, 15) + '…' : participantes[i];
+                ctx.fillText(nombreCorto, radio - 20, 5);
+                ctx.restore();
+            }
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, 22, 0, 2 * Math.PI);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fill();
+            ctx.strokeStyle = '#CBD5E1';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+        }
+
+        function iniciarSorteo() {
+            if (girando || participantes.length < 2) {
+                if (participantes.length < 2) alert('Agrega al menos 2 participantes para girar.');
+                return;
+            }
+            girando = true;
+            document.getElementById('btn-spin').disabled = true;
+            document.getElementById('cartel-centro').style.display = 'none';
+
+            const duracionSeg = parseInt(document.getElementById('duracion').value);
+            const duracionMs = duracionSeg * 1000;
+            const vueltasExtra = (5 + Math.random() * 5) * 2 * Math.PI;
+            const anguloInicial = anguloActual;
+            const inicio = performance.now();
+
+            function animar(ahora) {
+                const transcurrido = ahora - inicio;
+                const progreso = Math.min(transcurrido / duracionMs, 1);
+                const easeOut = 1 - Math.pow(1 - progreso, 4);
+                anguloActual = anguloInicial + vueltasExtra * easeOut;
+                dibujarRuleta();
+
+                const restante = Math.ceil((duracionMs - transcurrido) / 1000);
+                document.getElementById('contador-texto').innerText = restante > 0 ? `⏳ Girando... ${restante}s` : '🎉 ¡Tenemos ganador!';
+
+                if (progreso < 1) {
+                    requestAnimationFrame(animar);
+                } else {
+                    girando = false;
+                    document.getElementById('btn-spin').disabled = false;
+                    mostrarGanador();
+                }
+            }
+            requestAnimationFrame(animar);
+        }
+
+        function mostrarGanador() {
+            const arco = (2 * Math.PI) / participantes.length;
+            const anguloPuntero = (1.5 * Math.PI - anguloActual) % (2 * Math.PI);
+            const anguloNormalizado = anguloPuntero < 0 ? anguloPuntero + 2 * Math.PI : anguloPuntero;
+            const indiceGanador = Math.floor(anguloNormalizado / arco) % participantes.length;
+
+            document.getElementById('nombre-ganador-centro').innerText = participantes[indiceGanador];
+            document.getElementById('premio-ganador-centro').innerText = '🎁 ' + document.getElementById('premio').value;
+            document.getElementById('cartel-centro').style.display = 'block';
+
+            if (typeof confetti === 'function') {
+                confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+            }
+        }
+
+        function abrirModal() { document.getElementById('modal-auth').style.display = 'flex'; }
+        function cerrarModal() { document.getElementById('modal-auth').style.display = 'none'; }
+        function simularLogin() {
+            const email = document.getElementById('auth-email').value;
+            if (email) {
+                document.getElementById('usuario-saludo').innerText = 'Hola, ' + email.split('@')[0] + ' ';
+                document.getElementById('btn-auth').style.display = 'none';
+                cerrarModal();
+            }
+        }
+
+        actualizarRuleta();
+    </script>
+    <script async data-cfasync="false" src="https://bicea.org"></script>
 </body>
 </html>
